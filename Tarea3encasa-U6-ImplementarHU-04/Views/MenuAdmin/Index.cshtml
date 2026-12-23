@@ -1,0 +1,71 @@
+@model IReadOnlyList<MenuHU04.Models.Producto>
+
+@{
+    ViewData["Title"] = "Administrar Menú";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Administración del Menú</h1>
+        <p class="text-muted mb-0">HU-04: Activar o desactivar la disponibilidad de productos en memoria.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Menu" asp-action="Index">Ver menú del estudiante</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        @mensaje
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th class="text-end">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var producto in Model)
+            {
+                <tr>
+                    <td>@producto.Id</td>
+                    <td>@producto.Nombre</td>
+                    <td>@producto.Categoria</td>
+                    <td>Q @producto.Precio.ToString("0.00")</td>
+                    <td>
+                        @if (producto.Activo)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <form asp-controller="MenuAdmin" asp-action="CambiarEstado" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@producto.Id" />
+                            @if (producto.Activo)
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Desactivar</button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-success">Activar</button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
